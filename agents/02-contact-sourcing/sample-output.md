@@ -1,6 +1,6 @@
 # Sample Output: Contact Sourcing
 
-*Account: Varnholt Fluid Power (A01). Fictional people and sources.*
+*Account: Varnholt Fluid Power (A01). Six Sales Navigator profiles pasted in for review. Fictional people and sources.*
 
 ## Candidates
 
@@ -27,4 +27,4 @@
 
 > Approve Marcus, Priya, Tom. Pause Dana; I want an intro from Tom or Marcus, not a cold email to the VP. Glen would have been our top pick by title. Good catch.
 
-Next: only the three approved contacts go to enrichment.
+Next: the three approved contacts go on the Sales Navigator lead list. Only that list goes to enrichment, then into the CRM.

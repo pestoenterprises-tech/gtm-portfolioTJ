@@ -1,30 +1,58 @@
 # CRM and Reporting Rules
 
-## Statuses
+## Who is in the CRM
 
-Every person has exactly one status. The script rejects anything else.
+Only approved, enriched contacts. By the time someone is in the CRM, a human has approved them in sourcing (adding them to the Sales Navigator lead list) and enrichment has found their email and phone. So there is no "pending" or "rejected" in the CRM. Those live in the sourcing list, [contacts.csv](../../examples/contacts.csv).
 
-| Status | Means | Who sets it |
+Everyone in the CRM gets outreach by default, unless a blocker applies: excluded, suppressed, bounced, or owned by someone else.
+
+## Stage
+
+Where the person is in the outbound funnel. Moves forward only, never back.
+
+| Stage | Means |
+|---|---|
+| `prospect` | In the CRM; outreach under way or about to start |
+| `engaged` | A two-way conversation happened: a real reply or a connected call |
+| `meeting` | A meeting is booked |
+
+This repo covers outbound. Further layers (opportunities, deal stages) sit on top once a contact is engaged, and are out of scope here.
+
+## Outcome
+
+The person's latest response. Can change in any direction.
+
+| Outcome | Means | Stage it implies |
 |---|---|---|
-| `pending_approval` | Sourced, waiting for human review | Agent 2, or any import |
-| `approved` | Human approved; not yet enriched | Reviewer |
-| `rejected` | Human rejected; needs a rejection reason | Reviewer |
-| `enriched` | Verified contact details found | Enrichment step |
-| `contacted` | At least one message or call | Agent 4 on send or call |
-| `replied` | They responded, any direction | Agent 4 |
-| `meeting_set` | A call is on the calendar | AE |
-| `nurture` | Not now; revisit on a date | AE |
-| `do_not_contact` | Never contact again; must also be `excluded = yes` | AE |
+| `none_yet` | No outreach yet | `prospect` |
+| `no_response` | Contacted, nothing back | `prospect` |
+| `bounced` | Email bounced. Also set `bounced = yes`. | `prospect` |
+| `not_interested` | Said no. If they asked not to be contacted, also exclude. | any |
+| `not_now` | Interested later. Note when to follow up. | at least `engaged` |
+| `referral` | Pointed us to someone else. Add that person. | at least `engaged` |
+| `meeting_booked` | Meeting on the calendar | `meeting` |
 
-## Rejection reasons
+## Exclusion reasons
+
+`excluded = yes` means never contact. Every exclusion needs a reason.
+
+| Code | Use when |
+|---|---|
+| `asked_not_to_contact` | They asked |
+| `owned_elsewhere` | Another team or person owns the relationship |
+| `left_company` | Left after they were added |
+| `wrong_contact` | Turned out not to do the work |
+| `partner_or_legal_hold` | Partnership talks, legal, or a founder relationship |
+
+## Rejection reasons (sourcing, before the CRM)
+
+Used in the sourcing list when a human rejects a contact. These people never reach the CRM.
 
 | Code | Use when |
 |---|---|
 | `responsibility_mismatch` | Title fits, the work does not |
 | `no_longer_in_role` | Left the company or changed roles |
-| `wrong_account` | Account itself was paused or rejected |
 | `duplicate` | Same person already in the CRM |
-| `asked_not_to_contact` | They asked. Also set `do_not_contact`. |
 | `owned_elsewhere` | Another team or person owns the relationship |
 | `low_evidence` | Only a title, nothing showing responsibility |
 
@@ -38,9 +66,9 @@ One code per call, in `call_outcome` (latest call) and in the [call log](../../e
 | `voicemail` | Left a voicemail |
 | `connected_hung_up` | Picked up, ended the call before a conversation |
 | `connected_not_interested` | Talked; not interested. Note why, if they said. |
-| `connected_not_now` | Talked; interested later. Set `nurture` with a date. |
-| `connected_referral` | Talked; pointed us to someone else. Add that person as a referral. |
-| `connected_meeting` | Talked; meeting booked. Set `meeting_set`. |
+| `connected_not_now` | Talked; interested later. Set outcome `not_now` and note when. |
+| `connected_referral` | Talked; pointed us to someone else. Set outcome `referral` and add that person. |
+| `connected_meeting` | Talked; meeting booked. Set stage `meeting`, outcome `meeting_booked`. |
 | `wrong_number` | Number is bad. Fix before the next call. |
 
 ## Notes
@@ -70,15 +98,14 @@ Process measures, from the review log. They tell us if the agents are getting be
 
 ## Data quality checks
 
-Run on every import and before every report. All of these are in `reconcile.py`.
+Run on every enrichment export and before every report. All of these are in `reconcile.py`.
 
-- Every status is a defined status.
-- Every person has an account.
-- Every rejected or do-not-contact person has a defined reason.
-- `do_not_contact` people are also excluded.
-- Anyone `contacted`, `replied`, or `meeting_set` has a logged activity date.
-- Every `call_outcome` is a defined code.
-- Anyone enriched or contacted has a selection reason.
+- Only people approved in sourcing are added. Anyone else in an enrichment export is held back.
+- Every stage, outcome, and call outcome is a defined code.
+- Stage is not behind outcome (a `meeting_booked` outcome means stage `meeting`).
+- Every person has an account and a selection reason.
+- Every excluded person has a defined exclusion reason.
+- Anyone with activity or an outcome has a last activity date.
 - No duplicate people, matched case-insensitively by email, then by name + account.
 - Before outreach: owner is the sender, not suppressed, not bounced, not excluded.
 

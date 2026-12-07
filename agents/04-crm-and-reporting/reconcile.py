@@ -6,13 +6,14 @@ pasted into the agent. In a connected setup the same rules run on the API feed.
 
 Rules (full version in crm-rules.md):
   1. The working CRM is the single source of truth.
-  2. An import never overwrites status, owner, activity, exclusions, bounces,
-     or call outcomes.
-  3. Bounced and excluded are one-way flags: an import can set them, never clear them.
-  4. Enrichment fields fill blanks only. A changed value is flagged for review.
-  5. New people enter as pending_approval. A human approves before enrichment.
+  2. Only approved contacts enter the CRM. A new person in the export who was
+     not approved in sourcing is held back, not added.
+  3. An export never overwrites stage, outcome, owner, activity counts, call
+     outcomes, or notes.
+  4. Bounced and excluded are one-way flags: an export can set them, never clear them.
+  5. Enrichment fields fill blanks only. A changed value is flagged for review.
   6. People are matched by email, then by name + account. Counts are unique people.
-  7. Before outreach: check ownership and suppression.
+  7. Before outreach: check ownership, suppression, bounces, and exclusions.
 
 Dry run by default. Pass --out to write the merged CRM to a new file.
 Standard library only.
@@ -25,26 +26,25 @@ import csv
 import sys
 from dataclasses import dataclass
 
-VALID_STATUSES = {
-    "pending_approval", "approved", "rejected", "enriched", "contacted",
-    "replied", "meeting_set", "nurture", "do_not_contact",
+STAGES = ("prospect", "engaged", "meeting")  # funnel order; moves forward only
+OUTCOMES = {
+    "none_yet", "no_response", "bounced", "not_interested", "not_now",
+    "referral", "meeting_booked",
 }
-REJECTION_REASONS = {
-    "responsibility_mismatch", "no_longer_in_role", "wrong_account",
-    "duplicate", "asked_not_to_contact", "owned_elsewhere", "low_evidence",
-}
-PROTECTED_FIELDS = (
-    "status", "owner", "rejection_reason", "selection_reason",
-    "last_activity_date", "emails_sent", "calls_made", "call_outcome", "notes",
-)
-ONE_WAY_FLAGS = ("bounced", "excluded")
-FILLABLE_FIELDS = ("email", "phone", "current_title", "company")
+OUTCOME_MIN_STAGE = {"referral": "engaged", "not_now": "engaged", "meeting_booked": "meeting"}
 CALL_OUTCOMES = {
     "", "no_answer", "voicemail", "connected_hung_up", "connected_not_interested",
     "connected_not_now", "connected_referral", "connected_meeting", "wrong_number",
 }
-OUTREACH_STATUSES = {"approved", "enriched", "contacted"}
-ACTIVE_STATUSES = {"contacted", "replied", "meeting_set"}
+EXCLUSION_REASONS = {
+    "asked_not_to_contact", "owned_elsewhere", "left_company", "wrong_contact", "partner_or_legal_hold",
+}
+PROTECTED_FIELDS = (
+    "stage", "outcome", "owner", "exclusion_reason", "selection_reason",
+    "last_activity_date", "emails_sent", "calls_made", "call_outcome", "notes",
+)
+ONE_WAY_FLAGS = ("bounced", "excluded")
+FILLABLE_FIELDS = ("email", "phone", "current_title", "company")
 
 
 @dataclass(frozen=True)
@@ -75,6 +75,13 @@ def is_yes(value: str | None) -> bool:
     return norm(value) in {"yes", "true", "1", "y"}
 
 
+def to_int(value: str | None) -> int:
+    try:
+        return int(value or 0)
+    except ValueError:
+        return 0
+
+
 def load_csv(path: str) -> list[dict]:
     with open(path, newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
@@ -87,13 +94,28 @@ def write_csv(path: str, rows: list[dict], fieldnames: list[str]) -> None:
         writer.writerows(rows)
 
 
+def approved_from_sourcing(rows: list[dict]) -> dict[tuple[str, str], str]:
+    """Contacts a human approved in sourcing (contacts.csv): name + account -> selection reason."""
+    return {name_key(r): r.get("selection_reason", "") for r in rows if norm(r.get("human_decision")) == "approve"}
+
+
 def next_person_id(rows: list[dict]) -> str:
     numbers = [int(r["person_id"][1:]) for r in rows if r.get("person_id", "")[1:].isdigit()]
     return f"P{max(numbers, default=0) + 1:03d}"
 
 
-def reconcile(crm_rows: list[dict], import_rows: list[dict]) -> tuple[list[dict], list[Issue]]:
-    """Merge import_rows into a copy of crm_rows. Returns (merged_rows, issues)."""
+def reconcile(
+    crm_rows: list[dict],
+    import_rows: list[dict],
+    approved: dict[tuple[str, str], str] | None = None,
+    default_owner: str = "unassigned",
+) -> tuple[list[dict], list[Issue]]:
+    """Merge an enrichment export into a copy of crm_rows. Returns (merged_rows, issues).
+
+    approved: contacts approved in sourcing, name + account -> selection reason.
+    If given, new people not in it are held back, and added people carry their
+    selection reason. If None, approval is not checked.
+    """
     merged = [dict(r) for r in crm_rows]
     issues: list[Issue] = []
     by_email = {email_key(r): r for r in merged if email_key(r)}
@@ -104,23 +126,28 @@ def reconcile(crm_rows: list[dict], import_rows: list[dict]) -> tuple[list[dict]
         who = row.get("full_name", "?")
         key = person_key(row)
         if key in seen_in_import:
-            issues.append(Issue(who, "duplicate_in_import", "same person twice in import; kept first"))
+            issues.append(Issue(who, "duplicate_in_export", "same person twice in export; kept first"))
             continue
         seen_in_import.add(key)
 
         match = by_email.get(email_key(row)) or by_name.get(name_key(row))
         if match is None:
+            if approved is not None and name_key(row) not in approved:
+                issues.append(Issue(who, "not_approved", "not approved in sourcing; held back, not added"))
+                continue
             new = {
                 "person_id": next_person_id(merged),
                 "full_name": row.get("full_name", ""),
                 "email": row.get("email", ""),
+                "phone": row.get("phone", ""),
                 "account_id": row.get("account_id", ""),
                 "company": row.get("company", ""),
                 "current_title": row.get("current_title", ""),
-                "owner": row.get("owner") or "unassigned",
-                "status": "pending_approval",
-                "source": row.get("source", "import"),
-                "phone": row.get("phone", ""),
+                "owner": row.get("owner") or default_owner,
+                "stage": "prospect",
+                "outcome": "none_yet",
+                "selection_reason": (approved or {}).get(name_key(row)) or row.get("selection_reason", ""),
+                "source": row.get("source", "enrichment"),
                 "emails_sent": "0",
                 "calls_made": "0",
                 "excluded": "yes" if is_yes(row.get("excluded")) else "no",
@@ -130,7 +157,7 @@ def reconcile(crm_rows: list[dict], import_rows: list[dict]) -> tuple[list[dict]
             by_name[name_key(new)] = new
             if email_key(new):
                 by_email[email_key(new)] = new
-            issues.append(Issue(who, "new_person", "added as pending_approval; needs human approval before enrichment"))
+            issues.append(Issue(who, "new_person", "approved in sourcing; added as prospect"))
             continue
 
         who = f"{match['person_id']} {match['full_name']}"
@@ -139,15 +166,15 @@ def reconcile(crm_rows: list[dict], import_rows: list[dict]) -> tuple[list[dict]
             incoming = row.get(field)
             if incoming and norm(incoming) != norm(match.get(field)):
                 issues.append(Issue(who, "protected_field_kept",
-                                    f"{field}: kept '{match.get(field, '')}', ignored import '{incoming}'"))
+                                    f"{field}: kept '{match.get(field, '')}', ignored export '{incoming}'"))
 
         for flag in ONE_WAY_FLAGS:
             if is_yes(row.get(flag)) and not is_yes(match.get(flag)):
                 match[flag] = "yes"
-                issues.append(Issue(who, "flag_set", f"{flag} set to yes from import"))
+                issues.append(Issue(who, "flag_set", f"{flag} set to yes from export"))
             elif is_yes(match.get(flag)) and row.get(flag) and not is_yes(row.get(flag)):
                 issues.append(Issue(who, "protected_field_kept",
-                                    f"{flag}: kept 'yes', ignored import '{row.get(flag)}'"))
+                                    f"{flag}: kept 'yes', ignored export '{row.get(flag)}'"))
 
         for field in FILLABLE_FIELDS:
             incoming = row.get(field, "")
@@ -161,10 +188,10 @@ def reconcile(crm_rows: list[dict], import_rows: list[dict]) -> tuple[list[dict]
                 issues.append(Issue(who, "filled_blank", f"{field} filled: '{incoming}'"))
             elif field == "email" and is_yes(match.get("bounced")):
                 issues.append(Issue(who, "new_email_for_bounced",
-                                    f"import has '{incoming}'; bounce kept; verify before any send"))
+                                    f"export has '{incoming}'; bounce kept; verify before any send"))
             else:
                 issues.append(Issue(who, "changed_needs_review",
-                                    f"{field}: CRM '{current}' vs import '{incoming}'; not written"))
+                                    f"{field}: CRM '{current}' vs export '{incoming}'; not written"))
 
     return merged, issues
 
@@ -176,23 +203,22 @@ def load_suppression(rows: list[dict]) -> tuple[set[str], set[str]]:
 
 
 def outreach_blockers(rows: list[dict], suppression: list[dict], owner: str) -> list[Issue]:
-    """Check everyone who could receive outreach: ownership, suppression, bounces, exclusions."""
+    """Everyone in the CRM gets outreach by default. List who must be skipped, and why."""
     domains, emails = load_suppression(suppression)
     issues = []
     for r in rows:
-        if r.get("status") not in OUTREACH_STATUSES:
-            continue
         who = f"{r.get('person_id')} {r.get('full_name')}"
         email = email_key(r)
         domain = email.split("@")[-1] if "@" in email else ""
+        if is_yes(r.get("excluded")):
+            issues.append(Issue(who, "excluded", f"{r.get('exclusion_reason') or 'no reason'}; do not contact"))
+            continue
         if norm(r.get("owner")) != norm(owner):
             issues.append(Issue(who, "owned_by_other", f"owner is '{r.get('owner')}'; do not contact"))
         if email in emails or domain in domains:
             issues.append(Issue(who, "suppressed", "on suppression list; do not contact"))
         if is_yes(r.get("bounced")):
             issues.append(Issue(who, "bounced", "email bounced; call or find a verified email"))
-        if is_yes(r.get("excluded")):
-            issues.append(Issue(who, "excluded", "excluded; do not contact"))
     return issues
 
 
@@ -201,25 +227,29 @@ def data_quality(rows: list[dict]) -> list[Issue]:
     seen: dict[str, str] = {}
     for r in rows:
         who = f"{r.get('person_id')} {r.get('full_name')}"
-        status = r.get("status", "")
+        stage, outcome = r.get("stage", ""), r.get("outcome", "")
         key = person_key(r)
         if key in seen:
             issues.append(Issue(who, "duplicate_person", f"same person as {seen[key]}"))
         seen[key] = r.get("person_id", "")
-        if status not in VALID_STATUSES:
-            issues.append(Issue(who, "invalid_status", f"'{status}' is not a defined status"))
-        if not r.get("account_id"):
-            issues.append(Issue(who, "missing_account", "no account_id"))
-        if status in {"rejected", "do_not_contact"} and r.get("rejection_reason") not in REJECTION_REASONS:
-            issues.append(Issue(who, "missing_rejection_reason", f"'{r.get('rejection_reason', '')}' is not a defined reason"))
-        if status == "do_not_contact" and not is_yes(r.get("excluded")):
-            issues.append(Issue(who, "dnc_not_excluded", "do_not_contact but excluded is not yes"))
-        if status in ACTIVE_STATUSES and not r.get("last_activity_date"):
-            issues.append(Issue(who, "status_without_activity", f"status '{status}' but no activity logged"))
+        if stage not in STAGES:
+            issues.append(Issue(who, "invalid_stage", f"'{stage}' is not a defined stage"))
+        if outcome not in OUTCOMES:
+            issues.append(Issue(who, "invalid_outcome", f"'{outcome}' is not a defined outcome"))
         if r.get("call_outcome", "") not in CALL_OUTCOMES:
             issues.append(Issue(who, "invalid_call_outcome", f"'{r.get('call_outcome')}' is not a defined call outcome"))
-        if status in {"enriched", "contacted"} and not r.get("selection_reason"):
-            issues.append(Issue(who, "missing_selection_reason", "enriched or contacted without a selection reason"))
+        min_stage = OUTCOME_MIN_STAGE.get(outcome)
+        if min_stage and stage in STAGES and STAGES.index(stage) < STAGES.index(min_stage):
+            issues.append(Issue(who, "stage_behind_outcome", f"outcome '{outcome}' but stage '{stage}'; move to '{min_stage}'"))
+        if not r.get("account_id"):
+            issues.append(Issue(who, "missing_account", "no account_id"))
+        if not r.get("selection_reason"):
+            issues.append(Issue(who, "missing_selection_reason", "in the CRM without a selection reason"))
+        if is_yes(r.get("excluded")) and r.get("exclusion_reason") not in EXCLUSION_REASONS:
+            issues.append(Issue(who, "missing_exclusion_reason", f"'{r.get('exclusion_reason', '')}' is not a defined reason"))
+        touched = to_int(r.get("emails_sent")) + to_int(r.get("calls_made")) > 0
+        if (touched or outcome not in {"none_yet", ""}) and not r.get("last_activity_date"):
+            issues.append(Issue(who, "activity_without_date", "activity or outcome logged but no last_activity_date"))
     return issues
 
 
@@ -239,12 +269,14 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--import", dest="import_path", required=True, help="enrichment export CSV")
     p.add_argument("--suppression", required=True, help="suppression list CSV")
     p.add_argument("--owner", required=True, help="who is about to do outreach")
+    p.add_argument("--approved", help="sourcing list CSV (contacts.csv); new people must be approved there")
     p.add_argument("--out", help="write merged CRM here (omit for a dry run)")
     args = p.parse_args(argv)
 
     crm = load_csv(args.crm)
     imported = load_csv(args.import_path)
-    merged, merge_issues = reconcile(crm, imported)
+    approved = approved_from_sourcing(load_csv(args.approved)) if args.approved else None
+    merged, merge_issues = reconcile(crm, imported, approved, default_owner=args.owner)
 
     print(f"Working CRM: {unique_people(crm)} unique people")
     print(f"Enrichment export: {len(imported)} rows, {len({person_key(r) for r in imported})} unique people")

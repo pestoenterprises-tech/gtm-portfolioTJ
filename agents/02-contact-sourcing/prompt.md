@@ -6,6 +6,10 @@ You are sourcing contacts at one approved account for Suppa Platform.
 Read: the account research block below, and the buyer section of
 company/icp-hypothesis.md.
 
+Input: Sales Navigator profiles for this account, pasted below, found with
+our ICP filters. Review every one. Use only what the profile and the cited
+sources show.
+
 Goal: find 2 to 5 people who do the work Suppa Platform changes. That work is:
 collecting supplier documents, approving new suppliers, maintaining the vendor
 master, tracking supplier certificates, handling supplier bank detail changes.
@@ -34,6 +38,9 @@ Rules:
 
 Account research:
 {{account_block}}
+
+Sales Navigator profiles:
+{{pasted_profiles}}
 
 CRM extract for this account:
 {{crm_rows}}

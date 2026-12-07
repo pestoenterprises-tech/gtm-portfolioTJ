@@ -5,7 +5,7 @@
 ## Where we are
 
 - Batch 1: 8 accounts researched. 5 approved, 1 paused, 2 stopped at Gate 1.
-- 13 unique people in the CRM. 2 pending approval.
+- 10 unique people in the CRM: 8 `prospect`, 1 `engaged`, 1 `meeting`. 1 newly approved contact (Ines Calloway) in the latest enrichment export.
 - Messaging lessons log has 3 active rules (R-01 to R-03).
 
 ## Open questions
@@ -17,7 +17,7 @@
 
 1. Call Dana Whitlock after Tom's intro (referral, top of list).
 2. Confirm Priya Raman's email before any send.
-3. Review Ines Calloway and Sela Montrose.
+3. Draft for Ines Calloway. Sela Montrose came back from enrichment without approval; review in Sales Navigator or drop.
 4. Research Batch 2: 10 accounts.
 
 ## Do not

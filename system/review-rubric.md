@@ -18,9 +18,9 @@ Reviewed once, before enrichment.
 
 | Verdict | When | What happens next |
 |---|---|---|
-| **Approve** | Selection reason names a real responsibility, with evidence of the current role | Goes to enrichment |
+| **Approve** | Selection reason names a real responsibility, with evidence of the current role | Added to the Sales Navigator lead list, then enriched, then into the CRM |
 | **Pause** | Right person, wrong route. Usually a senior person better reached by referral. | Held as referral target |
-| **Reject** | Title-only match, past role only, left the company, owned elsewhere, or suppressed | Logged with a [rejection reason](../agents/04-crm-and-reporting/crm-rules.md#rejection-reasons) |
+| **Reject** | Title-only match, past role only, left the company, owned elsewhere, or suppressed | Logged in the sourcing list with a [rejection reason](../agents/04-crm-and-reporting/crm-rules.md#rejection-reasons-sourcing-before-the-crm). Never reaches the CRM. |
 
 Reviewer checks: Is this a responsibility or a title? Is the evidence current? Would this person know the answer to our one question?
 

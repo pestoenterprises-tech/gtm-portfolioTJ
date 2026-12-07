@@ -1,12 +1,12 @@
 account_id,full_name,current_title,current_role_evidence,past_roles,selection_reason,use_case,confidence,referral_target,human_decision,rejection_reason
-A01,Marcus Feld,Vendor Data Manager,"Hiring manager on Vendor Data Specialist posting [S3]",Buyer at a regional electrical distributor,"Owns the team that sets up new suppliers by hand",UC1,High,no,approve,
-A01,Priya Raman,Accounts Payable Manager,"Profile lists vendor master upkeep and supplier payment holds [S4]",AP Specialist at Varnholt,"Owns bank detail changes and payment holds for new suppliers",UC3,Medium,no,approve,
-A01,Tom Brekke,Director of Quality,"Forum talk on supplier certificate tracking [S5]",Quality Engineer at Varnholt,"Tracks supplier quality certificates",UC2,High,no,approve,
-A01,Dana Whitlock,VP Supply Chain,"Team page lists procurement, vendor data, and quality as reports [S1]",Director of Procurement at Varnholt,"Senior owner across all three functions; reach through a colleague",UC1,Medium,yes,pause,
-A01,Kelsey Ardmore,Procurement Analyst,"Profile: pricing and margin analysis [S4]",Analyst at a software vendor,"Title matched; duties do not",UC1,Low,no,reject,responsibility_mismatch
-A01,Glen Hatterly,Director of Procurement,"Profile shows a move to another company in 2026-08 [S4]",n/a,"Stale title on tool export",UC1,Low,no,reject,no_longer_in_role
-A02,Hollis Brandt,Supplier Quality Manager,"Team page: runs supplier certificate audits [S2]",Quality Technician at Kestrelmoor,"Owns supplier certificate tracking",UC2,High,no,approve,
-A02,Ines Calloway,AP Supervisor,"Hiring manager on AP posting that lists vendor setup tasks [S3]",n/a,"Handles new vendor setup in AP",UC3,Medium,no,pending,
-A03,Rafe Domingo,Purchasing Manager,"AP posting names Rafe as approver for new vendors [S1]",Branch Manager at Dunmere,"Approves every new vendor before AP sets it up",UC3,Medium,no,approve,
-A05,Wren Lattimore,Supplier Onboarding Specialist,"Posted the Supplier Onboarding Specialist role on own profile [S2]",n/a,"Does supplier setup day to day during the acquisition fold-in",UC1,High,no,approve,
-A07,Yvette Sorensen,Procurement Manager,"Press release quotes Yvette on new branch suppliers [S1]",n/a,"Owns supplier selection for new branches",UC1,Medium,no,approve,
+A01,Marcus Feld,Vendor Data Manager,Hiring manager on Vendor Data Specialist posting [S3],Buyer at a regional electrical distributor,Owns the team that sets up new suppliers by hand,UC1,High,no,approve,
+A01,Priya Raman,Accounts Payable Manager,Profile lists vendor master upkeep and supplier payment holds [S4],AP Specialist at Varnholt,Owns bank detail changes and payment holds for new suppliers,UC3,Medium,no,approve,
+A01,Tom Brekke,Director of Quality,Forum talk on supplier certificate tracking [S5],Quality Engineer at Varnholt,Tracks supplier quality certificates,UC2,High,no,approve,
+A01,Dana Whitlock,VP Supply Chain,"Team page lists procurement, vendor data, and quality as reports [S1]",Director of Procurement at Varnholt,Paused as referral target; approved 2026-11-25 after Tom Brekke's referral,UC1,Medium,yes,approve,
+A01,Kelsey Ardmore,Procurement Analyst,Profile: pricing and margin analysis [S4],Analyst at a software vendor,Title matched; duties do not,UC1,Low,no,reject,responsibility_mismatch
+A01,Glen Hatterly,Director of Procurement,Profile shows a move to another company in 2026-08 [S4],n/a,Stale title on tool export,UC1,Low,no,reject,no_longer_in_role
+A02,Hollis Brandt,Supplier Quality Manager,Team page: runs supplier certificate audits [S2],Quality Technician at Kestrelmoor,Owns supplier certificate tracking,UC2,High,no,approve,
+A02,Ines Calloway,AP Supervisor,Hiring manager on AP posting that lists vendor setup tasks [S3],n/a,Handles new vendor setup in AP,UC3,Medium,no,approve,
+A03,Rafe Domingo,Purchasing Manager,AP posting names Rafe as approver for new vendors [S1],Branch Manager at Dunmere,Approves every new vendor before AP sets it up,UC3,Medium,no,approve,
+A05,Wren Lattimore,Supplier Onboarding Specialist,Posted the Supplier Onboarding Specialist role on own profile [S2],n/a,Does supplier setup day to day during the acquisition fold-in,UC1,High,no,approve,
+A07,Yvette Sorensen,Procurement Manager,Press release quotes Yvette on new branch suppliers [S1],n/a,Owns supplier selection for new branches,UC1,Medium,no,approve,

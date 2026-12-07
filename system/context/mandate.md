@@ -20,7 +20,7 @@ New product, no customers, ICP unproven. This is a founding-AE phase, not a scal
 
 ## Out of scope this phase
 
-- High-volume sequences or an agentic outbound platform. We tried volume first; with ICP, use case, and message all unproven, we could not tell what was wrong.
+- High-volume sequences, or letting an agentic outbound platform run the motion (we still use one for enrichment). We tried volume first; with ICP, use case, and message all unproven, we could not tell what was wrong.
 - Paid ads, events, partnerships.
 - Pricing tests.
 

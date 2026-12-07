@@ -16,7 +16,7 @@ All live in [system/context/](context/).
 | [`current-status.md`](context/current-status.md) | Where things stand right now | Weekly, **overwritten** | Agent drafts, human confirms |
 | [`decision-log.md`](context/decision-log.md) | What we decided and why | **Append only** | Human, agent may draft |
 
-Plus the working files each agent owns: the CRM, the lessons log, the research blocks.
+Plus the working files each agent owns: the CRM, the account context, the lessons log, the research blocks. Account context matters most for cost: a fact found once is stored with its source and date, and agents read it instead of searching again.
 
 ## Why it is built this way
 
@@ -37,7 +37,7 @@ Plus the working files each agent owns: the CRM, the lessons log, the research b
 | Account research (Agent 1) | AGENTS.md, icp-hypothesis.md, use-cases.md | CRM, lessons log, drafts |
 | Contact sourcing (Agent 2) | AGENTS.md, one account block, buyer section of icp-hypothesis.md, CRM rows for that account | Other accounts, lessons log |
 | Messaging (Agent 3) | AGENTS.md, one contact row, one account block, use-cases.md, lessons log **active rules only** | CRM, other accounts, lessons log history |
-| CRM merge (Agent 4) | AGENTS.md, crm-rules.md, CRM, import, suppression | Research, drafts |
+| CRM merge (Agent 4) | AGENTS.md, crm-rules.md, CRM, enrichment export, sourcing list, suppression | Research, drafts |
 | Weekly report (Agent 4) | AGENTS.md, current-status.md, CRM, review log, call log, template | Research blocks |
 | Leadership readout | AGENTS.md, mandate.md, decision-log.md, current-status.md, CRM, template | Drafts, lessons log detail |
 | Start of any new session | AGENTS.md, current-status.md | Everything else until the task is known |
@@ -53,4 +53,4 @@ Plus the working files each agent owns: the CRM, the lessons log, the research b
 
 ## Same rules for Claude and Codex in practice
 
-I use both. Claude Code for research, drafting, and review-heavy work. Codex for well-scoped code tasks like the reconciliation script and its tests. Both read the same `AGENTS.md`, so a rule like "never invent proof points" or "imports never overwrite activity" holds regardless of which tool ran the task.
+The system is model agnostic. I point Claude or Codex at any step: research, profile review, drafting, CRM updates, or code like the reconciliation script. Both read the same `AGENTS.md`, so a rule like "never invent proof points" or "imports never overwrite activity" holds regardless of which tool ran the task.

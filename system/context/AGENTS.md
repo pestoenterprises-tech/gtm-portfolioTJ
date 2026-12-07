@@ -1,6 +1,6 @@
 # AGENTS.md: Shared Rules
 
-*Read by Codex directly and by Claude via `CLAUDE.md`. One file so the two never drift.*
+*Read by Codex directly and by Claude via `CLAUDE.md`. One file so the two never drift. The system is model agnostic: any step can run on either.*
 
 ## Start of every session
 
@@ -28,9 +28,12 @@ Do not add checkpoints elsewhere. Do not skip these.
 
 ## CRM
 
-- The working CRM is the single source of truth.
-- An import never overwrites status, owner, activity, exclusions, bounces, or call outcomes. Use `reconcile.py`.
-- Check ownership and suppression before any outreach.
+- The working CRM is the single source of truth. Only approved, enriched contacts are in it.
+- Every contact has a stage (`prospect`, `engaged`, `meeting`; forward only), an outcome, and a dated notes log.
+- An enrichment export never overwrites stage, outcome, owner, activity counts, call outcomes, notes, exclusions, or bounces. Use `reconcile.py`.
+- Log every email, call, and update as a dated note. Use defined call outcome codes.
+- Store account facts in account context with source and date. Read it before searching again.
+- Check ownership, suppression, bounces, and exclusions before any outreach.
 - Count unique people.
 - Referrals before cold calls.
 

@@ -6,10 +6,11 @@
 
 | Person | Flag | Proposed action |
 |---|---|---|
-| P002 Priya Raman | Bounced; import has a new email `p.raman@varnholt.example` | Do not email yet. Ask Marcus or Tom to confirm the address, or call AP's main line. |
+| P002 Priya Raman | Bounced; export has a new email `p.raman@varnholt.example` | Do not email yet. Ask Marcus or Tom to confirm the address, or call AP's main line. |
 | P001 Marcus Feld | Title changed to Senior Vendor Data Manager | Likely a promotion. Confirm on profile, then update. No change to messaging. |
-| Sela Montrose (new) | New person from import | Send to Agent 2 approval queue. Do not enrich. |
-| P011 Odile Marchetti | Suppressed domain; no selection reason | Set to `rejected` with `owned_elsewhere`. Founder relationship. |
+| Sela Montrose | In the export but never approved in sourcing. Held back. | Review in Sales Navigator if relevant. Do not add or message. |
+| P014 Ines Calloway (new) | Approved in sourcing, now enriched. Added as `prospect`. | Agent 3 drafts a first message. |
+| P011 Odile Marchetti | Suppressed domain; no selection reason | Set `excluded = yes`, reason `partner_or_legal_hold`. Founder relationship. |
 | P010 Yvette Sorensen | Owned by partner team | Do not contact. Ask partner team if they want research shared. |
 
 ## Today's call list
@@ -22,9 +23,10 @@
 
 ## Weekly scorecard excerpt (week of 2026-11-23)
 
-| Stage (unique people) | This week |
+| Unique people | This week |
 |---|---|
-| Contacts pending approval | 2 (Ines Calloway, Sela Montrose) |
+| Added to CRM (approved + enriched) | 1 (Ines Calloway) |
+| Moved to `engaged` | 1 (Tom Brekke) |
 | Referrals received | 1 |
 
 | Message QA | This week |

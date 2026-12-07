@@ -30,6 +30,16 @@ So we switched to a disciplined founding-AE motion:
 | AI's role | Executor | Leverage |
 | What we learn | Hard to say what worked | One variable at a time |
 
+We kept the platform, with a smaller job: waterfall enrichment, only for contacts a human already approved. Same tool, executor to leverage.
+
+## Today vs target
+
+What I run today is not how this should be built. Under IT and GRC limits (Outlook read-only, no enrichment or dialer integration), I carry data between tools by hand: paste Sales Navigator profiles into the agent, export lists to enrichment, paste results into the CRM, copy approved emails into Outlook, tell the agent about my calls.
+
+In the target state, every one of those handoffs is a connector. Approving a message sends it. The dialer and call recorder write to the CRM. Data providers like Clay, Apollo, ZoomInfo, Exa, and Parallel feed research directly, which is cheaper in tokens and more reliable than having the model search for structured facts.
+
+**The human checkpoints are the same in both states.** Connecting tools removes the copy and paste, not the judgment. Step-by-step comparison, provider routing, and what I would ask GRC for: [system/today-vs-target.md](system/today-vs-target.md).
+
 ## The pipeline
 
 ```mermaid
@@ -38,7 +48,8 @@ flowchart LR
     A1 --> H1{{"Human:<br/>approve / pause / reject<br/>accounts"}}
     H1 --> A2["2. Contact sourcing<br/>select on responsibilities"]
     A2 --> H2{{"Human:<br/>approve contacts once,<br/>before enrichment"}}
-    H2 --> C["4. CRM check<br/>ownership + suppression"]
+    H2 --> E["Waterfall enrichment<br/>approved contacts only"]
+    E --> C["4. CRM check<br/>ownership + suppression"]
     C --> A3["3. Messaging<br/>problem first, evidence only"]
     A3 --> H3{{"Human:<br/>review every draft,<br/>log edit reason"}}
     H3 --> S["Small-batch send<br/>+ calls"]
@@ -67,7 +78,7 @@ Agents forget between sessions. A founding motion runs for months. The fix is a 
 
 | File | Job |
 |---|---|
-| [`AGENTS.md`](system/context/AGENTS.md) | The rules. One file, read by both Claude and Codex, so the two tools never drift apart. `CLAUDE.md` just points to it. |
+| [`AGENTS.md`](system/context/AGENTS.md) | The rules. One file, read by both Claude and Codex, so the two tools never drift apart. `CLAUDE.md` just points to it. The system is model agnostic: I point either one at any step. |
 | [`mandate.md`](system/context/mandate.md) | What we are trying to learn and what is out of scope. Changes rarely. |
 | [`current-status.md`](system/context/current-status.md) | Where things stand this week. Overwritten, not appended. |
 | [`decision-log.md`](system/context/decision-log.md) | What we decided and why. Append only. |
@@ -87,7 +98,7 @@ Each task loads only the files it needs ([routing table](system/context-architec
 | [agents/02-contact-sourcing/](agents/02-contact-sourcing/) | Select on responsibilities, one human approval |
 | [agents/03-messaging/](agents/03-messaging/) | Evidence-only drafts, lessons log |
 | [agents/04-crm-and-reporting/](agents/04-crm-and-reporting/) | CRM rules, report templates, reconciliation script + tests |
-| [system/](system/) | Context architecture, review rubric, experiment record, decision log template |
+| [system/](system/) | Today vs target, context architecture, review rubric, experiment record, decision log template |
 | [examples/](examples/) | Fictional accounts, contacts, working CRM, drafts, call log |
 | [DECISIONS.md](DECISIONS.md) | To be written |
 
@@ -98,7 +109,7 @@ Each agent folder has the same three parts: `README.md` (instructions), `prompt.
 Python 3.10+, standard library only.
 
 ```bash
-python3 agents/04-crm-and-reporting/reconcile.py --crm examples/crm.csv --import examples/enrichment-export.csv --suppression examples/suppression.csv --owner founding_ae
+python3 agents/04-crm-and-reporting/reconcile.py --crm examples/crm.csv --import examples/enrichment-export.csv --approved examples/contacts.csv --suppression examples/suppression.csv --owner founding_ae
 ```
 
 ```bash

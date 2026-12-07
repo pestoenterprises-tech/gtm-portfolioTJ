@@ -6,6 +6,18 @@
 **Output:** candidate rows for [examples/contacts.csv](../../examples/contacts.csv). See [sample-output.md](sample-output.md).
 **Human checkpoint after:** approve / pause / reject each contact, **once, before enrichment** ([rubric](../../system/review-rubric.md#contacts)).
 
+## How it runs
+
+| | Today | Target |
+|---|---|---|
+| Find candidates | I search the account in Sales Navigator with our ICP filters and paste each profile into the agent. | The agent pulls candidates from connected providers (Apollo, ZoomInfo, Clay) and reviews them before I see them. |
+| Review | The agent reviews every profile against responsibilities and writes a selection reason. | Same. |
+| Approve | I add approved people to a Sales Navigator lead list. **Adding to the list is the approval.** | Same decision, one click, recorded in the CRM. |
+| Enrich | I export the list and upload it to the agentic platform's waterfall enrichment. | Waterfall enrichment by API, approved contacts only. |
+| Into the CRM | I paste the emails and phones into the agent; [`reconcile.py`](../04-crm-and-reporting/reconcile.py) adds approved people as `prospect`. | Enrichment writes to the CRM directly, through the same rules. |
+
+Rejected and paused people stay in the sourcing list and never reach the CRM.
+
 ## Select on responsibilities, not titles
 
 Titles in distribution are inconsistent. A "Purchasing Manager" may own supplier setup at one company and only negotiate price at another. So:
@@ -35,6 +47,6 @@ Enrichment (finding verified emails and phones) costs money per contact. Every b
 
 ## What this agent does not do
 
-- Enrich. Enrichment runs only on approved contacts.
+- Enrich. Enrichment runs only on approved contacts (the Sales Navigator lead list).
 - Message anyone.
 - Override CRM ownership or suppression. It checks them and flags conflicts.

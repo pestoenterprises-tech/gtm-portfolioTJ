@@ -17,11 +17,11 @@ The system is model agnostic. I point Claude or Codex at any step; the rules liv
 | 3 | Find people | Agent + handoff | I search Sales Navigator with ICP filters and **paste each profile into the agent**. It reviews them against responsibilities. | Agent pulls candidates from connected data providers and reviews them before I see them. |
 | 4 | Approve contacts | **Judgment** | Adding a person to a Sales Navigator lead list **is** the approval. | Same decision, one click, recorded in the CRM. |
 | 5 | Enrich | Handoff | I **export the list and upload it** to the agentic platform's waterfall enrichment. | Agent runs waterfall enrichment by API, on approved contacts only. |
-| 6 | Load into CRM | Handoff | I **paste the emails and phone numbers** into the agent. It adds them to the CRM spreadsheet. [`reconcile.py`](../agents/04-crm-and-reporting/reconcile.py) guards the merge. | Enrichment writes to the CRM directly. Same reconcile rules. |
+| 6 | Load into CRM | Handoff | I **paste the emails and phone numbers** into the agent. It adds approved people to the CRM spreadsheet as `prospect`. [`reconcile.py`](../agents/04-crm-and-reporting/reconcile.py) guards the merge. | Enrichment writes to the CRM directly. Same reconcile rules. |
 | 7 | Draft messages | Agent | From the account research, account context, and contact research. | Same, plus call transcripts as account context. |
 | 8 | Approve messages | **Judgment** | I approve or edit. | I approve or edit. **Approve = send.** |
 | 9 | Send | Handoff | I **copy and paste into Outlook**, then tell the agent it went out. | Fires on approve, after automatic checks: suppression, ownership, daily send cap, bounce pause. |
-| 10 | Log activity | Handoff | I **tell the agent** what I sent and who I called. The reporting agent records emails sent, calls, and notes per contact in the CRM, in a local folder. | Email and dialer write activity to the CRM. Call recordings become transcripts, condensed into account context. |
+| 10 | Log activity | Handoff | I **tell the agent** what I sent and who I called. The reporting agent records emails sent, calls, call outcome, stage, outcome, and a dated note per contact in the CRM, in a local folder. | Email and dialer write activity to the CRM. Call recordings become transcripts, condensed into account context. |
 
 **Today:** 3 judgment steps, 6 manual handoffs. **Target:** the same 3 judgment steps, 0 manual handoffs.
 

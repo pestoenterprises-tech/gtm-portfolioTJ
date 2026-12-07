@@ -1,7 +1,9 @@
-full_name,email,phone,account_id,company,current_title,owner,status,bounced,excluded,source
-Marcus Feld,marcus.feld@varnholt.example,+1 555 0101,A01,Varnholt Fluid Power,Senior Vendor Data Manager,,new,no,no,waterfall_enrichment
-Priya Raman,p.raman@varnholt.example,+1 555 0102,A01,Varnholt Fluid Power,Accounts Payable Manager,,new,no,no,waterfall_enrichment
-Dana Whitlock,dana.whitlock@varnholt.example,+1 555 0104,A01,Varnholt Fluid Power,VP Supply Chain,,new,no,no,waterfall_enrichment
-Bram Kettering,bram.kettering@pellridge.example,,A04,Pellridge Fastener Co.,Operations Director,,new,no,no,waterfall_enrichment
-Sela Montrose,sela.montrose@dunmere.example,+1 555 0114,A03,Dunmere Electrical Distributors,Supplier Compliance Coordinator,,new,no,no,waterfall_enrichment
-Sela Montrose,Sela.Montrose@Dunmere.example,+1 555 0114,A03,Dunmere Electrical Distributors,Supplier Compliance Coordinator,,new,no,no,waterfall_enrichment
+full_name,email,phone,account_id,company,current_title,owner,stage,bounced,excluded,source
+Marcus Feld,marcus.feld@varnholt.example,+1 555 0101,A01,Varnholt Fluid Power,Senior Vendor Data Manager,,prospect,no,no,waterfall_enrichment
+Priya Raman,p.raman@varnholt.example,+1 555 0102,A01,Varnholt Fluid Power,Accounts Payable Manager,,prospect,no,no,waterfall_enrichment
+Tom Brekke,tom.brekke@varnholt.example,+1 555 0103,A01,Varnholt Fluid Power,Director of Quality,,prospect,no,no,waterfall_enrichment
+Dana Whitlock,dana.whitlock@varnholt.example,+1 555 0104,A01,Varnholt Fluid Power,VP Supply Chain,,prospect,no,no,waterfall_enrichment
+Bram Kettering,bram.kettering@pellridge.example,,A04,Pellridge Fastener Co.,Operations Director,,prospect,no,no,waterfall_enrichment
+Sela Montrose,sela.montrose@dunmere.example,+1 555 0114,A03,Dunmere Electrical Distributors,Supplier Compliance Coordinator,,prospect,no,no,waterfall_enrichment
+Sela Montrose,Sela.Montrose@Dunmere.example,+1 555 0114,A03,Dunmere Electrical Distributors,Supplier Compliance Coordinator,,prospect,no,no,waterfall_enrichment
+Ines Calloway,ines.calloway@kestrelmoor.example,+1 555 0108,A02,Kestrelmoor Industrial Supply,AP Supervisor,,prospect,no,no,waterfall_enrichment

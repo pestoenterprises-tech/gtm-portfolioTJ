@@ -28,6 +28,35 @@ Every person has exactly one status. The script rejects anything else.
 | `owned_elsewhere` | Another team or person owns the relationship |
 | `low_evidence` | Only a title, nothing showing responsibility |
 
+## Call outcomes
+
+One code per call, in `call_outcome` (latest call) and in the [call log](../../examples/call-log.csv) (every call).
+
+| Code | Means |
+|---|---|
+| `no_answer` | Rang out |
+| `voicemail` | Left a voicemail |
+| `connected_hung_up` | Picked up, ended the call before a conversation |
+| `connected_not_interested` | Talked; not interested. Note why, if they said. |
+| `connected_not_now` | Talked; interested later. Set `nurture` with a date. |
+| `connected_referral` | Talked; pointed us to someone else. Add that person as a referral. |
+| `connected_meeting` | Talked; meeting booked. Set `meeting_set`. |
+| `wrong_number` | Number is bad. Fix before the next call. |
+
+## Notes
+
+`notes` is a running log per contact. One dated line per event, newest last, separated by ` | `:
+
+```text
+2026-11-19 email: sent UC2 opener | 2026-11-25 call: connected, referral. Certificate tracking is handled in-house. Dana owns the budget. Will intro.
+```
+
+- Every call gets a note: the outcome plus anything they said that bears on the ICP, use case, or buyer.
+- Notes are only ever added to. An import never overwrites them.
+- Facts about the **account** (not the person) also go into [account context](../../examples/account-context.csv), so research agents can find them.
+
+Today I tell the agent what happened and it writes the note. In the target state, the dialer writes the outcome and the call recorder supplies the transcript. See [today vs target](../../system/today-vs-target.md).
+
 ## Message QA rates
 
 Process measures, from the review log. They tell us if the agents are getting better. They are not sales results.
@@ -48,6 +77,7 @@ Run on every import and before every report. All of these are in `reconcile.py`.
 - Every rejected or do-not-contact person has a defined reason.
 - `do_not_contact` people are also excluded.
 - Anyone `contacted`, `replied`, or `meeting_set` has a logged activity date.
+- Every `call_outcome` is a defined code.
 - Anyone enriched or contacted has a selection reason.
 - No duplicate people, matched case-insensitively by email, then by name + account.
 - Before outreach: owner is the sender, not suppressed, not bounced, not excluded.

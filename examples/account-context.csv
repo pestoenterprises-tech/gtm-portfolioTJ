@@ -1,0 +1,11 @@
+account_id,fact,fact_type,source_ref,date,confidence,provider_today,provider_target
+A01,Est. 400 to 450 employees across 11 branches,firmographic,S1 company site,2026-11-03,Medium,web_search,zoominfo_or_apollo
+A01,300+ brands on the line card,firmographic,S1 company site,2026-11-03,High,web_search,web_search
+A01,Adding 40 product lines this year,trigger,S2 press release,2026-09-14,High,web_search,exa_or_parallel
+A01,Hiring a Vendor Data Specialist to collect W-9s insurance certificates and banking forms,pain_signal,S3 careers page,2026-10-22,High,web_search,exa_or_parallel
+A01,ERP in use,technographic,none found,,Unverified,none,clay_or_zoominfo
+A01,Certificate tracking is handled in-house,call,Call with Tom Brekke,2026-11-25,High,call_notes,call_recorder_transcript
+A01,VP Supply Chain is redesigning supplier setup and owns the budget,call,Call with Tom Brekke,2026-11-25,High,call_notes,call_recorder_transcript
+A02,Customer portal lists supplier ISO certificate requirements,pain_signal,S1 company site,2026-11-04,High,web_search,exa_or_parallel
+A02,Est. 600 to 700 employees,firmographic,S1 company site,2026-11-04,Medium,web_search,zoominfo_or_apollo
+A03,Purchasing Manager approves new vendors; AP does setup,call,Call with Rafe Domingo,2026-11-21,High,call_notes,call_recorder_transcript

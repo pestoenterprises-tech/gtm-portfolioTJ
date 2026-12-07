@@ -98,7 +98,7 @@ Each agent folder has the same three parts: `README.md` (instructions), `prompt.
 Python 3.10+, standard library only.
 
 ```bash
-python3 agents/04-crm-and-reporting/reconcile.py --crm examples/crm.csv --import examples/new-import.csv --suppression examples/suppression.csv --owner founding_ae
+python3 agents/04-crm-and-reporting/reconcile.py --crm examples/crm.csv --import examples/enrichment-export.csv --suppression examples/suppression.csv --owner founding_ae
 ```
 
 ```bash

@@ -1,6 +1,7 @@
 date,person_id,full_name,account_id,call_type,priority,outcome,next_step,notes
-2026-11-20,P007,Hollis Brandt,A02,cold,3,no_answer,Retry 2026-11-27,
-2026-11-21,P009,Rafe Domingo,A03,follow_up_to_email,2,connected_meeting,Discovery call 2026-12-02,Confirmed Rafe approves new vendors; AP does setup
-2026-11-24,P001,Marcus Feld,A01,follow_up_to_email,2,voicemail,Email follow-up 2026-11-26,
-2026-11-25,P003,Tom Brekke,A01,follow_up_to_reply,2,connected_referral,Ask Tom for intro to Dana,"Said certificate tracking is handled; Dana is redesigning supplier setup and owns the budget"
+2026-10-02,P012,Bram Kettering,A04,cold,4,connected_not_interested,None. Marked do_not_contact.,Volume phase call. Not interested and asked not to be contacted again.
+2026-11-20,P007,Hollis Brandt,A02,cold,4,no_answer,Retry 2026-11-27,
+2026-11-21,P009,Rafe Domingo,A03,follow_up_to_email,3,connected_meeting,Discovery call 2026-12-02,Confirmed Rafe approves new vendors; AP does setup
+2026-11-24,P001,Marcus Feld,A01,follow_up_to_email,3,voicemail,Email follow-up 2026-11-26,
+2026-11-25,P003,Tom Brekke,A01,reply_call_back,2,connected_referral,Ask Tom for intro to Dana,"Certificate tracking is handled; Dana is redesigning supplier setup and owns the budget"
 2026-11-26,P004,Dana Whitlock,A01,referral,1,scheduled,Call after Tom's intro,Referral from Tom Brekke goes ahead of all cold calls

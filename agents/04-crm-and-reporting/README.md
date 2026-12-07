@@ -14,7 +14,7 @@
 | [sample-output.md](sample-output.md) | Flags, call list, and scorecard excerpt on the fictional data |
 | [crm-rules.md](crm-rules.md) | Statuses, rejection reasons, QA rates, data quality checks, dry run, what not to track |
 | [reconcile.py](reconcile.py) | Merges a new import into the CRM without losing history. Standard library only. |
-| [test_reconcile.py](test_reconcile.py) | 27 tests, including an end-to-end run on [examples/](../../examples/) |
+| [test_reconcile.py](test_reconcile.py) | 29 tests, including an end-to-end run on [examples/](../../examples/) |
 | [templates/operator-scorecard.md](templates/operator-scorecard.md) | Weekly, for the person running the motion |
 | [templates/leadership-readout.md](templates/leadership-readout.md) | For founders or a board: what we learned, what we decided |
 
@@ -31,24 +31,26 @@
 ## Run it
 
 ```bash
-python3 agents/04-crm-and-reporting/reconcile.py --crm examples/crm.csv --import examples/new-import.csv --suppression examples/suppression.csv --owner founding_ae
+python3 agents/04-crm-and-reporting/reconcile.py --crm examples/crm.csv --import examples/enrichment-export.csv --suppression examples/suppression.csv --owner founding_ae
 ```
 
 Output on the fictional data (dry run, nothing written):
 
 ```text
 Working CRM: 13 unique people
-Import: 6 rows, 5 unique people
+Enrichment export: 6 rows, 5 unique people
 After merge: 14 unique people
 
-Merge (11)
+Merge (13)
   [protected_field_kept] P001 Marcus Feld: status: kept 'contacted', ignored import 'new'
   [changed_needs_review] P001 Marcus Feld: current_title: CRM 'Vendor Data Manager' vs import 'Senior Vendor Data Manager'; not written
   [protected_field_kept] P002 Priya Raman: status: kept 'contacted', ignored import 'new'
   [protected_field_kept] P002 Priya Raman: bounced: kept 'yes', ignored import 'no'
   [new_email_for_bounced] P002 Priya Raman: import has 'p.raman@varnholt.example'; bounce kept; verify before any send
+  [filled_blank] P002 Priya Raman: phone filled: '+1 555 0102'
   [protected_field_kept] P004 Dana Whitlock: status: kept 'approved', ignored import 'new'
   [filled_blank] P004 Dana Whitlock: email filled: 'dana.whitlock@varnholt.example'
+  [filled_blank] P004 Dana Whitlock: phone filled: '+1 555 0104'
   [protected_field_kept] P012 Bram Kettering: status: kept 'do_not_contact', ignored import 'new'
   [protected_field_kept] P012 Bram Kettering: excluded: kept 'yes', ignored import 'no'
   [new_person] Sela Montrose: added as pending_approval; needs human approval before enrichment

@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Reconcile a new contact import into the working CRM without losing history.
+"""Reconcile an enrichment export into the working CRM without losing history.
+
+Today the export is the waterfall enrichment output for approved contacts,
+pasted into the agent. In a connected setup the same rules run on the API feed.
 
 Rules (full version in crm-rules.md):
   1. The working CRM is the single source of truth.
@@ -32,10 +35,14 @@ REJECTION_REASONS = {
 }
 PROTECTED_FIELDS = (
     "status", "owner", "rejection_reason", "selection_reason",
-    "last_activity_date", "activity_count", "call_outcome", "notes",
+    "last_activity_date", "emails_sent", "calls_made", "call_outcome", "notes",
 )
 ONE_WAY_FLAGS = ("bounced", "excluded")
-FILLABLE_FIELDS = ("email", "current_title", "company")
+FILLABLE_FIELDS = ("email", "phone", "current_title", "company")
+CALL_OUTCOMES = {
+    "", "no_answer", "voicemail", "connected_hung_up", "connected_not_interested",
+    "connected_not_now", "connected_referral", "connected_meeting", "wrong_number",
+}
 OUTREACH_STATUSES = {"approved", "enriched", "contacted"}
 ACTIVE_STATUSES = {"contacted", "replied", "meeting_set"}
 
@@ -113,7 +120,9 @@ def reconcile(crm_rows: list[dict], import_rows: list[dict]) -> tuple[list[dict]
                 "owner": row.get("owner") or "unassigned",
                 "status": "pending_approval",
                 "source": row.get("source", "import"),
-                "activity_count": "0",
+                "phone": row.get("phone", ""),
+                "emails_sent": "0",
+                "calls_made": "0",
                 "excluded": "yes" if is_yes(row.get("excluded")) else "no",
                 "bounced": "yes" if is_yes(row.get("bounced")) else "no",
             }
@@ -207,6 +216,8 @@ def data_quality(rows: list[dict]) -> list[Issue]:
             issues.append(Issue(who, "dnc_not_excluded", "do_not_contact but excluded is not yes"))
         if status in ACTIVE_STATUSES and not r.get("last_activity_date"):
             issues.append(Issue(who, "status_without_activity", f"status '{status}' but no activity logged"))
+        if r.get("call_outcome", "") not in CALL_OUTCOMES:
+            issues.append(Issue(who, "invalid_call_outcome", f"'{r.get('call_outcome')}' is not a defined call outcome"))
         if status in {"enriched", "contacted"} and not r.get("selection_reason"):
             issues.append(Issue(who, "missing_selection_reason", "enriched or contacted without a selection reason"))
     return issues
@@ -225,7 +236,7 @@ def format_report(title: str, issues: list[Issue]) -> str:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--crm", required=True, help="working CRM CSV (source of truth)")
-    p.add_argument("--import", dest="import_path", required=True, help="new import CSV")
+    p.add_argument("--import", dest="import_path", required=True, help="enrichment export CSV")
     p.add_argument("--suppression", required=True, help="suppression list CSV")
     p.add_argument("--owner", required=True, help="who is about to do outreach")
     p.add_argument("--out", help="write merged CRM here (omit for a dry run)")
@@ -236,7 +247,7 @@ def main(argv: list[str] | None = None) -> int:
     merged, merge_issues = reconcile(crm, imported)
 
     print(f"Working CRM: {unique_people(crm)} unique people")
-    print(f"Import: {len(imported)} rows, {len({person_key(r) for r in imported})} unique people")
+    print(f"Enrichment export: {len(imported)} rows, {len({person_key(r) for r in imported})} unique people")
     print(f"After merge: {unique_people(merged)} unique people")
     print(format_report("Merge", merge_issues))
     print(format_report("Outreach blockers", outreach_blockers(merged, load_csv(args.suppression), args.owner)))

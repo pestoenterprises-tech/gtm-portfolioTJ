@@ -17,7 +17,7 @@ def crm_row(**overrides):
         "account_id": "A01", "company": "Acme Supply", "current_title": "AP Manager",
         "owner": "founding_ae", "status": "contacted", "rejection_reason": "",
         "selection_reason": "Owns supplier bank changes", "source": "sourcing_agent",
-        "last_activity_date": "2026-11-20", "activity_count": "2", "excluded": "no",
+        "last_activity_date": "2026-11-20", "emails_sent": "2", "calls_made": "1", "excluded": "no",
         "bounced": "no", "call_outcome": "voicemail", "notes": "",
     }
     row.update(overrides)
@@ -31,12 +31,13 @@ def kinds(issues):
 class MergeRules(unittest.TestCase):
     def test_import_never_overwrites_status_activity_or_call_outcome(self):
         imported = [{"full_name": "Ana Example", "email": "ana@acme.example", "account_id": "A01",
-                     "status": "new", "activity_count": "0", "call_outcome": "none"}]
+                     "status": "new", "emails_sent": "0", "calls_made": "0", "call_outcome": "none"}]
         merged, issues = rc.reconcile([crm_row()], imported)
         self.assertEqual(merged[0]["status"], "contacted")
-        self.assertEqual(merged[0]["activity_count"], "2")
+        self.assertEqual(merged[0]["emails_sent"], "2")
+        self.assertEqual(merged[0]["calls_made"], "1")
         self.assertEqual(merged[0]["call_outcome"], "voicemail")
-        self.assertEqual(kinds(issues).count("protected_field_kept"), 3)
+        self.assertEqual(kinds(issues).count("protected_field_kept"), 4)
 
     def test_bounce_cannot_be_cleared_by_import(self):
         imported = [{"full_name": "Ana Example", "email": "ana@acme.example", "account_id": "A01", "bounced": "no"}]
@@ -135,6 +136,9 @@ class DataQuality(unittest.TestCase):
         rows = [crm_row(), crm_row(person_id="P002", email="ANA@acme.example")]
         self.assertIn("duplicate_person", kinds(rc.data_quality(rows)))
 
+    def test_invalid_call_outcome(self):
+        self.assertIn("invalid_call_outcome", kinds(rc.data_quality([crm_row(call_outcome="went ok")])))
+
     def test_dnc_must_be_excluded(self):
         row = crm_row(status="do_not_contact", rejection_reason="asked_not_to_contact")
         self.assertIn("dnc_not_excluded", kinds(rc.data_quality([row])))
@@ -145,7 +149,7 @@ class ExampleData(unittest.TestCase):
 
     def setUp(self):
         self.crm = rc.load_csv(os.path.join(EXAMPLES, "crm.csv"))
-        self.imported = rc.load_csv(os.path.join(EXAMPLES, "new-import.csv"))
+        self.imported = rc.load_csv(os.path.join(EXAMPLES, "enrichment-export.csv"))
         self.sup = rc.load_csv(os.path.join(EXAMPLES, "suppression.csv"))
         self.merged, self.issues = rc.reconcile(self.crm, self.imported)
         self.by_name = {r["full_name"]: r for r in self.merged}
@@ -161,8 +165,14 @@ class ExampleData(unittest.TestCase):
         self.assertEqual(self.by_name["Bram Kettering"]["excluded"], "yes")
         self.assertEqual(self.by_name["Tom Brekke"]["call_outcome"], "connected_referral")
 
-    def test_referral_email_filled(self):
+    def test_referral_email_and_phone_filled(self):
         self.assertEqual(self.by_name["Dana Whitlock"]["email"], "dana.whitlock@varnholt.example")
+        self.assertEqual(self.by_name["Dana Whitlock"]["phone"], "+1 555 0104")
+
+    def test_bounced_contact_gets_phone_not_new_email(self):
+        priya = self.by_name["Priya Raman"]
+        self.assertEqual(priya["phone"], "+1 555 0102")
+        self.assertEqual(priya["email"], "priya.raman@varnholt.example")
 
     def test_new_person_waits_for_approval(self):
         self.assertEqual(self.by_name["Sela Montrose"]["status"], "pending_approval")
@@ -181,7 +191,7 @@ class ExampleData(unittest.TestCase):
             stdout, sys.stdout = sys.stdout, devnull
             try:
                 rc.main(["--crm", os.path.join(EXAMPLES, "crm.csv"),
-                         "--import", os.path.join(EXAMPLES, "new-import.csv"),
+                         "--import", os.path.join(EXAMPLES, "enrichment-export.csv"),
                          "--suppression", os.path.join(EXAMPLES, "suppression.csv"),
                          "--owner", "founding_ae"])
             finally:

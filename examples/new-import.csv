@@ -1,0 +1,7 @@
+full_name,email,account_id,company,current_title,owner,status,bounced,excluded,source
+Marcus Feld,marcus.feld@varnholt.example,A01,Varnholt Fluid Power,Senior Vendor Data Manager,,new,no,no,enrichment_rerun
+Priya Raman,p.raman@varnholt.example,A01,Varnholt Fluid Power,Accounts Payable Manager,,new,no,no,enrichment_rerun
+Dana Whitlock,dana.whitlock@varnholt.example,A01,Varnholt Fluid Power,VP Supply Chain,,new,no,no,enrichment_rerun
+Bram Kettering,bram.kettering@pellridge.example,A04,Pellridge Fastener Co.,Operations Director,,new,no,no,enrichment_rerun
+Sela Montrose,sela.montrose@dunmere.example,A03,Dunmere Electrical Distributors,Supplier Compliance Coordinator,,new,no,no,enrichment_rerun
+Sela Montrose,Sela.Montrose@Dunmere.example,A03,Dunmere Electrical Distributors,Supplier Compliance Coordinator,,new,no,no,enrichment_rerun
